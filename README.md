@@ -1,60 +1,90 @@
-# Interactive CLI Exam Application (Modular OOP)
+# Aplikasi Ujian/Kuis CLI Berbasis Python
 
-Aplikasi Ujian Interaktif berbasis *Command Line Interface* (CLI) yang dibangun menggunakan bahasa Python dengan menerapkan arsitektur *Object-Oriented Programming* (OOP) secara modular. Proyek ini memisahkan setiap komponen kode berdasarkan tanggung jawabnya (*Separation of Concerns*) untuk menghasilkan sistem yang bersih, mudah dipelihara, dan dapat dikembangkan lebih lanjut.
+Aplikasi Ujian/Kuis interaktif berbasis *Command Line Interface* (CLI) yang dibangun menggunakan bahasa pemrograman Python. Project ini mengimplementasikan konsep *Object-Oriented Programming* (OOP) untuk menciptakan arsitektur kode yang modular, terstruktur, dan mudah dikembangkan.
+
+Aplikasi ini sangat cocok digunakan untuk simulasi ujian pilihan ganda dengan fitur pengacakan yang dinamis.
+
+---
 
 ## Fitur Utama
 
-* **Implementasi OOP yang Solid:** Pembagian tanggung jawab yang jelas pada setiap kelas, menjaga enkapsulasi data dan fungsionalitas objek.
-* **Sistem Pengacakan Ganda (Double Shuffle):** * Urutan tumpukan soal diacak secara global oleh kelas pengelola sebelum ujian dimulai.
-    * Opsi pilihan jawaban (A, B, C, D) diacak secara mandiri di dalam setiap objek soal saat objek tersebut dibuat.
-* **Penanganan Input Kebal Error (*Foolproof*):** Sistem divalidasi dengan perulangan tak terbatas hingga pengguna memasukkan pilihan opsi yang sah, mencegah aplikasi berhenti mendadak akibat salah ketik.
-
-## Struktur Modul & Pemisahan Tugas
-
-Proyek ini terbagi menjadi beberapa berkas modular dengan peran spesifik sebagai berikut:
-
-* **`models.py` (Entitas Data)**
-    * Memuat kelas `Question` yang merepresentasikan satu butir soal.
-    * Bertanggung jawab mengacak opsi jawabannya sendiri menggunakan `random.shuffle()` ketika objek diinisialisasi.
-    * Menampilkan teks pertanyaan beserta pilihan abjad (A, B, C, D) ke layar terminal.
-    * Mencocokkan pilihan huruf dari pengguna dengan kunci jawaban yang benar secara akurat.
-
-* **`question_manager.py` (Pengelola Bank Soal)**
-    * Memuat kelas `QuestionBank` yang bertugas berinteraksi dengan penyimpanan eksternal.
-    * Membaca baris demi baris teks dari file data kuis dengan penanganan *error* jika berkas tidak ditemukan.
-    * Melakukan parsing teks, memisahkan komponen soal, pilihan, dan kunci jawaban, lalu membungkusnya menjadi kumpulan objek `Question`.
-    * Menyediakan fungsi untuk mengacak urutan seluruh soal sebelum diserahkan ke sistem ujian.
-
-* **`main.py` (Controller Utama Program)**
-    * Memuat kelas `Exam` yang bertindak sebagai pengontrol jalannya alur ujian dari awal hingga selesai.
-    * Mengelola jalannya sesi ujian (iterasi penampilan soal dan penangkapan input jawaban pengguna secara berurutan).
-    * Menghitung akumulasi skor jawaban benar dan salah selama sesi berlangsung.
-    * Melakukan kalkulasi nilai akhir dan mencetak persentase hasil ujian ke layar terminal.
-    * Menjadi titik entri (*entry point*) utama untuk menjalankan aplikasi.
-
-* **`utils.py` (Modul Utilitas)**
-    * Menyediakan fungsi pembantu `get_valid_option`.
-    * Memastikan dan memvalidasi bahwa input yang dimasukkan oleh pengguna mutlak berupa huruf pilihan yang sah (A, B, C, atau D).
-
-* **`question_data.txt` (Penyimpanan Data Statis)**
-    * Berfungsi sebagai database teks sederhana untuk menyimpan daftar pertanyaan, kunci jawaban, dan opsi pengecoh.
-    * Menggunakan pemisah khusus: karakter pipa (`|`) untuk memisahkan pertanyaan dengan opsi jawaban, serta karakter koma (`,`) untuk memisahkan antar-pilihan jawaban.
-
-## Format Bank Soal (`question_data.txt`)
-
-Data soal di dalam berkas teks disimpan dengan format standar berikut:
-```text
-Teks Pertanyaan?|KunciJawabanBenar,PilihanDua,PilihanTiga,PilihanEmpat
+* **Penyimpanan Eksternal:** Membaca bank soal langsung dari file teks (`.txt`), sehingga penambahan soal tidak perlu mengubah *source code*.
+* **Pengacakan Dinamis:** * Soal ujian selalu diacak urutannya setiap kali program dijalankan.
+* Pilihan jawaban (A, B, C, D) diacak secara otomatis untuk setiap soal, mencegah pengguna menghafal posisi jawaban.
 
 
-## Cara Menjalankan
+* **Validasi Input:** Menggunakan sistem validasi iteratif untuk memastikan pengguna hanya memasukkan opsi yang tersedia (A, B, C, atau D).
+* **Kalkulasi Nilai Otomatis:** Menghitung jumlah jawaban benar, jawaban salah, dan memberikan persentase skor akhir di penghujung ujian.
 
-Semua file pemrograman di repositori ini didesain sebagai skrip mandiri yang dapat langsung kamu coba jalankan melalui terminal atau *command prompt*.
+---
 
-1. Buka terminal di perangkat komputer kamu.
-2. Navigasikan *path* terminal masuk ke dalam folder tempat repositori ini disimpan.
-3. Jalankan perintah eksekusi `python` diikuti dengan nama file skrip yang ingin dijalankan.
+## Struktur File dan Direktori
 
-**Contoh mengeksekusi skrip utama (Main):**
+Project ini dibagi menjadi beberapa *module* (file) untuk menjaga kebersihan dan modularitas kode:
+
+* **`main.py`**
+Merupakan *entry point* (titik awal) aplikasi dijalankan. File ini berisi *class* `Exam` yang mengatur alur berjalannya ujian, mulai dari menerima tumpukan kartu soal, menampilkan soal ke layar, menerima input jawaban, hingga menampilkan hasil akhir (*score*).
+* **`models.py`**
+Berisi *class* `Question` yang mempresentasikan setiap individu soal. Di sinilah logika dasar setiap kartu soal berada, termasuk inisialisasi teks soal, pengacakan opsi jawaban secara mandiri saat soal dibuat, serta pengecekan untuk mencocokkan jawaban *user* dengan kunci jawaban.
+* **`question_manager.py`**
+Berisi *class* `QuestionBank` yang bertugas sebagai pengelola *database*. File ini membaca bank soal dari file teks, memisahkan format *string* menjadi *list*, mengubahnya menjadi sekumpulan *object* soal (`Question`), lalu mengacak tumpukan soal tersebut sebelum diserahkan ke sistem ujian.
+* **`utils.py`**
+Berisi fungsi utilitas tambahan, khususnya `get_valid_option()`, yang melakukan *looping* validasi untuk memastikan pengguna hanya menginputkan karakter `A`, `B`, `C`, atau `D` tanpa *case-sensitive* (huruf kecil/besar otomatis disesuaikan).
+* **`question_data.txt`**
+Merupakan database mentah penyimpan soal-soal ujian dalam format *string* spesifik.
+
+---
+
+## Cara Menjalankan Program
+
+Untuk menjalankan aplikasi ini, pastikan Anda telah menginstal Python (minimal Python 3.12.0) di perangkat Anda.
+
+1. Buka terminal atau *Command Prompt* (CMD).
+2. Arahkan direktori terminal ke dalam folder project Anda menggunakan perintah `cd`:
+```bash
+cd path/to/folder/project
+
+```
+
+
+3. Eksekusi file `main.py` dengan perintah berikut:
 ```bash
 python main.py
+
+```
+
+
+*(Gunakan `python3 main.py` pada Linux/macOS jika diperlukan).*
+
+4. Aplikasi akan langsung berjalan, menampilkan tampilan **"Ujian Akhir Semester"**, dan mulai mengeluarkan soal pertama untuk Anda jawab.
+
+---
+
+## Cara Menambahkan Soal Baru
+
+Anda bisa menambahkan soal baru dengan jumlah tidak terbatas secara langsung dari dalam file teks database, tanpa perlu menyentuh kode Python sama sekali.
+
+1. Buka file **`question_data.txt`**.
+2. Tambahkan soal baru di baris paling bawah.
+3. **PENTING:** Anda harus mematuhi format penulisan berikut:
+```text
+Teks Pertanyaan Disini?|Jawaban_Benar,Opsi_Salah_1,Opsi_Salah_2,Opsi_Salah_3
+
+```
+
+
+
+### Aturan Format:
+
+* Gunakan karakter **`|`** (*pipe*) untuk memisahkan **Teks Pertanyaan** dengan **Kumpulan Pilihan Jawaban**.
+* Gunakan karakter **`,`** (*koma*) untuk memisahkan setiap **Pilihan Jawaban**.
+* **Kunci Jawaban HARUS selalu diletakkan di urutan pertama** tepat setelah karakter `|`. Anda tidak perlu khawatir posisinya akan selalu berada di 'A', karena program (*class* `Question`) akan mengacak urutan jawaban ini secara internal sebelum ditampilkan ke layar.
+
+### Contoh Penulisan:
+
+```text
+Siapakah penemu bahasa pemrograman Python?|Guido van Rossum,Elon Musk,Bill Gates,Mark Zuckerberg
+Berapa hasil dari 10 + 15?|25,20,30,35
+Apa ibukota Provinsi Jawa Barat?|Bandung,Jakarta,Surabaya,Semarang
+
+```
